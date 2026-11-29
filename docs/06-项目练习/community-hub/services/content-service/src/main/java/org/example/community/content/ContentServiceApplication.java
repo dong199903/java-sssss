@@ -2,8 +2,10 @@ package org.example.community.content;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication(scanBasePackages = "org.example.community")
+@EnableScheduling
 public class ContentServiceApplication {
 
     public static void main(String[] args) {

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.community.mapper.PostMapper">
+    <sql id="postColumns">
+        p.id, p.community_id, p.author_id, p.title, p.content, p.latitude, p.longitude, p.geohash,
+        p.view_count, p.like_count, p.comment_count, p.favorite_count,
+        p.created_at AS create_time, p.updated_at AS update_time
+    </sql>
+    <insert id="insert" parameterType="org.example.community.entity.Post">
+        INSERT INTO post (id, community_id, author_id, title, content, latitude, longitude, geohash)
+        VALUES (#{id}, #{communityId}, #{authorId}, #{title}, #{content}, #{latitude}, #{longitude}, #{geohash})
+    </insert>
+    <select id="selectByCommunityId" resultType="org.example.community.entity.Post">
+        SELECT <include refid="postColumns"/>
+        FROM post p
+        WHERE p.community_id = #{communityId}
+        <if test="lastCreateTime != null and lastId != null">
+            AND (p.created_at &lt; #{lastCreateTime}
+                 OR (p.created_at = #{lastCreateTime} AND p.id &lt; #{lastId}))
+        </if>
+        ORDER BY p.created_at DESC, p.id DESC
+        LIMIT #{pageSize}
+    </select>
+    <select id="selectNearby" resultType="org.example.community.entity.Post">
+        SELECT <include refid="postColumns"/>
+        FROM post p
+        WHERE p.geohash &gt;= #{geohashStart}
+          AND p.geohash &lt; #{geohashEnd}
+        <if test="lastCreateTime != null and lastId != null">
+            AND (p.created_at &lt; #{lastCreateTime}
+                 OR (p.created_at = #{lastCreateTime} AND p.id &lt; #{lastId}))
+        </if>
+        ORDER BY p.created_at DESC, p.id DESC
+        LIMIT #{pageSize}
+    </select>
+    <select id="selectPostById" resultType="org.example.community.entity.Post">
+        SELECT <include refid="postColumns"/>
+        FROM post p
+        WHERE p.id = #{id}
+    </select>
+    <update id="updatePost">
+        UPDATE post
+        SET title = #{title}, content = #{content}
+        WHERE id = #{id} AND author_id = #{authorId}
+    </update>
+    <delete id="deletePost">
+        DELETE FROM post WHERE id = #{id}
+    </delete>
+    <insert id="insertComment">
+        INSERT INTO comment (id, post_id, author_id, content)
+        VALUES (#{id}, #{postId}, #{authorId}, #{content})
+    </insert>
+    <update id="increaseCommentCount">
+        UPDATE post
+        SET comment_count = comment_count + 1
+        WHERE id = #{id}
+    </update>
+    <update id="increaseViewCount">
+        UPDATE post
+        SET view_count = view_count + #{delta}
+        WHERE id = #{id}
+    </update>
+    <update id="changeLikeCount">
+        UPDATE post
+        SET like_count = like_count + #{delta}
+        WHERE id = #{id}
+          AND like_count + #{delta} &gt;= 0
+    </update>
+    <update id="changeFavoriteCount">
+        UPDATE post
+        SET favorite_count = favorite_count + #{delta}
+        WHERE id = #{id}
+          AND favorite_count + #{delta} &gt;= 0
+    </update>
+    <select id="selectComments" resultType="org.example.community.dto.CommentDto">
+        SELECT c.id, c.content, c.author_id AS user_id, c.created_at AS create_time
+        FROM comment c
+        WHERE c.post_id = #{postId}
+        <if test="lastCreateTime != null and lastId != null">
+            AND (c.created_at &lt; #{lastCreateTime}
+                 OR (c.created_at = #{lastCreateTime} AND c.id &lt; #{lastId}))
+        </if>
+        ORDER BY c.created_at DESC, c.id DESC
+        LIMIT #{pageSize}
+    </select>
+    <select id="selectByIds" resultType="org.example.community.entity.Post">
+        SELECT <include refid="postColumns"/>
+        FROM post p
+        WHERE p.id IN
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
+</mapper>

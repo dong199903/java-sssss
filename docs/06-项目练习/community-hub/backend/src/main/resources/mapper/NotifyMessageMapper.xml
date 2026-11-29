@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.community.mapper.NotifyMessageMapper">
+    <insert id="insert">
+        INSERT INTO notify_message
+        (id, event_type, routing_key, biz_id, receiver_id, content, status)
+        VALUES
+        (#{id}, #{eventType}, #{routingKey}, #{bizId}, #{receiverId}, #{content}, 0)
+    </insert>
+
+    <select id="selectPending" resultType="org.example.community.entity.NotifyMessage">
+        SELECT id, event_type, routing_key, biz_id, receiver_id, content, status, created_at
+        FROM notify_message
+        WHERE status = 0
+        ORDER BY created_at
+        LIMIT #{limit}
+    </select>
+
+    <update id="markSent">
+        UPDATE notify_message
+        SET status = 1
+        WHERE id = #{id} AND status = 0
+    </update>
+</mapper>

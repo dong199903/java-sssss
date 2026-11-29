@@ -7,6 +7,7 @@ public class ContentPostClientFallback implements ContentPostClient {
 
     @Override
     public boolean exists(Long id) {
-        throw new IllegalStateException("服务繁忙");
+      
+      throw new IllegalStateException("服务繁忙");
     }
 }

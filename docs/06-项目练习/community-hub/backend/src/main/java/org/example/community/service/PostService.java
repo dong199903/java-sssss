@@ -45,9 +45,10 @@ public class PostService {
   private final RedissonClient redissonClient;
   private final ObjectMapper objectMapper;
   private final RabbitTemplate rabbitTemplate;
+  private final NotifyMessageService notifyMessageService;
   public PostService(PostMapper postMapper, UserService userService, AdminOpLogMapper adminOpLogMapper,
       StringRedisTemplate stringRedisTemplate, RedissonClient redissonClient, ObjectMapper objectMapper,
-      RabbitTemplate rabbitTemplate) {
+      RabbitTemplate rabbitTemplate, NotifyMessageService notifyMessageService) {
     this.postMapper = postMapper;
     this.userService = userService;
     this.adminOpLogMapper = adminOpLogMapper;
@@ -55,6 +56,7 @@ public class PostService {
     this.redissonClient = redissonClient;
     this.objectMapper = objectMapper;
     this.rabbitTemplate = rabbitTemplate;
+    this.notifyMessageService = notifyMessageService;
   }
 
   public List<String> getAllPosts() {
@@ -374,7 +376,7 @@ public class PostService {
       deletePostCache(id);
       updateHotScore(id, 2);
       if (!post.getAuthorId().equals(userId)) {
-        sendLikeMessage(likeId, post.getAuthorId());
+        notifyMessageService.saveLikeMessage(likeId, post.getAuthorId());
       }
     }
     return updateResult;
@@ -408,10 +410,6 @@ public class PostService {
         }
       }
     });
-  }
-
-  public void sendLikeMessage(Long likeId, Long receiverId) {
-    sendNotifyMessage("LIKE", "notify.like", likeId, receiverId, "有人赞了你的帖子", "发送点赞消息失败");
   }
 
   /**

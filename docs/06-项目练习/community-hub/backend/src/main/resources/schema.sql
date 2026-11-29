@@ -75,6 +75,18 @@ CREATE TABLE IF NOT EXISTS notification (
     KEY idx_receiver_created (receiver_id, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS notify_message (
+    id          BIGINT       NOT NULL PRIMARY KEY,
+    event_type  VARCHAR(16)  NOT NULL COMMENT 'LIKE COMMENT FAVORITE',
+    routing_key VARCHAR(64)  NOT NULL,
+    biz_id      BIGINT       NOT NULL COMMENT '点赞/评论/收藏行的 id',
+    receiver_id BIGINT       NOT NULL,
+    content     VARCHAR(200) NOT NULL,
+    status      TINYINT      NOT NULL DEFAULT 0 COMMENT '0待发送 1已发送',
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_status_created (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS admin_op_log (
     id          BIGINT       NOT NULL PRIMARY KEY,
     operator_id BIGINT       NOT NULL,
